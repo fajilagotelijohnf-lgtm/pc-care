@@ -1,0 +1,32 @@
+.ov-head { display: flex; align-items: center; gap: 24px; min-height: 104px; margin-bottom: 10px; }
+.ov-head .grow { flex: 1; min-width: 0; }
+.ov-head p { color: var(--ink-2); margin-top: 4px; max-width: 64ch; }
+
+.ov-head { margin-bottom: 22px; }
+.ov-score { position:relative; isolation:isolate; width:100px; height:100px; flex:none; border-radius:50%; background:conic-gradient(var(--teal) var(--score),var(--teal-track) 0); display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.ov-score::before { content:""; position:absolute; inset:8px; border-radius:50%; background:var(--surface); z-index:-1; }
+.ov-score b { font:700 34px/1.05 var(--head); }
+.ov-score span { font-size:12px; color:var(--ink-2); }
+.ov-check { display:grid; gap:8px; justify-items:end; }
+.ov-stage { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.ov-label { text-align:left; min-width:0; display:flex; flex-direction:column; align-items:start; gap:9px; border:1px solid var(--line); padding:14px; border-radius:13px; background:var(--surface); }
+.ov-label span { color:var(--ink-2); font-size:13px; display:flex; align-items:center; gap:7px; }
+.ov-label b { font-size:14px; line-height:1.35; font-weight:600; }
+.ov-label:hover { border-color:var(--teal); }
+.ov-label[aria-pressed="true"] { background:var(--teal-wash); border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); }
+.ov-strip { display: flex; align-items: center; gap: 16px; padding: 18px 20px; }
+.ov-strip .mark { width: 26px; height: 26px; align-self: flex-start; margin-top: 1px; }
+.ov-strip .grow { flex: 1; min-width: 0; }
+.ov-strip p { color: var(--ink-2); margin-top: 3px; max-width: 82ch; }
+.ov-strip p.strong { color: var(--ink); }
+
+.ov-live { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.ov-tile { padding: 13px 15px 12px; display: grid; gap: 6px; }
+.ov-tile-top { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.ov-tile-top svg { width: 17px; height: 17px; color: var(--teal-ink); }
+.ov-tile-value b { font-size: 23px; line-height: 1.15; }
+.ov-tile .spark { width: 100%; height: 34px; }
+
+
+.ov-tile { min-width:0; grid-template-columns:minmax(0,1fr); }
+@media (max-width:1080px) { .ov-stage {gap:8px} .ov-label {padding:10px} .ov-tile {padding:10px} .ov-live {gap:8px} .ov-head {gap:16px} }

@@ -1,0 +1,6 @@
+.og-sum { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; } .og-sum .grow { flex: 1; }
+.og-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.card > .og-head { padding: 13px 20px; gap: 14px; } .og-path { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 15px !important; color: var(--ink-2); font-weight: 400; } .og-path svg { width: 14px; height: 14px; color: var(--ink-3); } .og-path b { color: var(--ink); font-weight: 600; }
+.og-files { border-top: 1px solid var(--line); } .og-files li { display: flex; align-items: center; gap: 13px; padding: 8px 20px; } .og-files li + li { border-top: 1px solid var(--line); } .og-files li:hover { background: var(--surface-2); } .og-files li > svg { color: var(--teal-ink); flex: none; } .og-files .grow { flex: 1; min-width: 0; }
+.og-risk { display: flex; gap: 6px; align-items: flex-start; color: var(--ink-2); } .og-risk .mark { width: 14px; height: 14px; margin-top: 2px; }
+.og-review li { padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); } .og-review li:first-child { border: 0; } .og-to { color: var(--teal-ink); }

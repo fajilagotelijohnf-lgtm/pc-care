@@ -1,0 +1,2 @@
+.hs-day + .hs-day { margin-top: 24px; } .hs-day h2 { font-size: 15px; margin-bottom: 9px; }
+.hs-day li > svg { color: var(--teal-ink); flex: none; } .hs-day li.undone b { color: var(--ink-3); text-decoration: line-through; } .hs-time { min-width: 66px; text-align: right; } .hs-undo { min-width: 84px; text-align: right; }

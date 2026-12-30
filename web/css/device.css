@@ -1,0 +1,13 @@
+.dv-grid { align-items: stretch; }
+.dv-card > header svg { color: var(--teal-ink); }
+.dv-card .body { display: grid; gap: 12px; justify-items: start; } .dv-card .body > * { width: 100%; } .dv-card .body > .btn { width: auto; }
+.dv-name { font: 600 16px/1.35 var(--head); }
+.dv-part { display: grid; gap: 8px; } .dv-part + .dv-part { padding-top: 14px; border-top: 1px solid var(--line); } .dv-part .btn { justify-self: start; }
+.dv-line { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.dv-use p { margin-top: 5px; }
+.dv-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stick { position: relative; padding: 10px 12px 18px; border-radius: 6px; background: var(--board); color: #eaf4f0; display: grid; overflow: hidden; }
+.stick::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--pipe-2) 0 4px, transparent 4px 6px); }
+.stick b { font: 600 15px/1.3 var(--head); } .stick .chips { position: absolute; right: 10px; top: 12px; display: flex; gap: 4px; } .stick .chips i { width: 12px; height: 18px; border-radius: 2px; background: rgba(0, 0, 0, .45); }
+.stick.none { background: none; border: 1.5px dashed var(--line-2); color: var(--ink-3); } .stick.none::after { display: none; }
+.dv-rows { display: grid; gap: 11px; } .dv-rows li { display: flex; gap: 10px; } .dv-rows .mark { margin-top: 1px; }
