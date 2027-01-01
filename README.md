@@ -1,6 +1,6 @@
 # PC Care
 
-PC Care is a local Windows utility for desktops and laptops. Check PC health, see what's using space and review changes before you make them.
+PC Care is a local Windows system utility for desktops and laptops. Check PC health, see what's using space and review changes before you make them.
 
 [Get the Windows x64 preview installer](https://github.com/fajilagotelijohnf-lgtm/pc-care/releases/latest/download/PC-Care-Setup.exe) · [Release notes and checksum](https://github.com/fajilagotelijohnf-lgtm/pc-care/releases/latest)
 
@@ -12,7 +12,16 @@ Use a 64-bit Intel or AMD Windows 10 or 11 PC with .NET Framework 4.8 and the Mi
 2. Choose **OK** in PC Care Setup. Setup creates shortcuts in Start and on the desktop for all users. It does not launch the app, start a scan or restart Windows.
 3. Open **PC Care** from Start as your normal user. Setup stops if it finds an existing installation folder or either shortcut.
 
-The original internal folder name is retained for compatibility. Program files go in `%ProgramFiles%\Laptop Care`. Settings, reports, history and file move records stay in `%LOCALAPPDATA%\Laptop Care` for each Windows user. Keep that data if you need Undo. This first installer does not include automatic updates or an uninstaller.
+The original internal folder name is retained for compatibility. Program files go in `%ProgramFiles%\Laptop Care`. Settings, reports, history and file move records stay in `%LOCALAPPDATA%\Laptop Care` for each Windows user. Keep that data if you need Undo. This installer does not include automatic updates or an uninstaller.
+
+## Save a file organization plan
+
+1. Open **File Organizer**, review the suggested destinations and tick the files or folders you want to include.
+2. Select **Save Plan**. Saving keeps one selection for your Windows account without moving any files. To change the selection, open **Other Suggestions**, make your choices and confirm **Replace Plan**.
+3. Search the saved list or select **Show More** to inspect the original and new paths. Select **Check Again** after resolving a conflict. Search only filters the display. **Move All** applies to the entire saved list.
+4. Confirm the move only when the full list looks right. A saved plan stops if a destination is taken. **Undo** is available on the saved plan and in **History**. Replacing a plan keeps earlier moves in History.
+
+The saved plan uses Windows data protection for the current account. When Windows reports 4–5% battery or critical charge, saved moves require outlet power. Below 4%, they wait for the battery to charge. PC Care checks again before each item and records each move for recovery. If power loss interrupts the app, reopen it and check **History**. These power checks apply to saved plans. The immediate **Review The Moves** option uses the original organizer workflow.
 
 ## What you can check
 
@@ -38,5 +47,7 @@ Use Windows PowerShell, Visual Studio 2022 Build Tools, .NET Framework reference
 powershell.exe -NoProfile -File .\build.ps1 -Out .\dist
 powershell.exe -NoProfile -File .\package.ps1 -From .\dist -Out .\package
 ```
+
+Run `tests\plan.ps1` in Windows PowerShell to exercise saving, reviewing, moving and undoing a sample plan in an isolated temporary folder. Run `node tests/pages-review.cjs` for the page checks.
 
 The packaging script checks extracted files and two shortcuts in a test folder. Distribute only `package\PC-Care-Setup.exe`. The check program is for development.

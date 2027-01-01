@@ -4,3 +4,15 @@
 .og-files { border-top: 1px solid var(--line); } .og-files li { display: flex; align-items: center; gap: 13px; padding: 8px 20px; } .og-files li + li { border-top: 1px solid var(--line); } .og-files li:hover { background: var(--surface-2); } .og-files li > svg { color: var(--teal-ink); flex: none; } .og-files .grow { flex: 1; min-width: 0; }
 .og-risk { display: flex; gap: 6px; align-items: flex-start; color: var(--ink-2); } .og-risk .mark { width: 14px; height: 14px; margin-top: 2px; }
 .og-review li { padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); } .og-review li:first-child { border: 0; } .og-to { color: var(--teal-ink); }
+
+.sp-plan { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+.sp-plan .top { margin-bottom: 0; }
+.sp-tools, .sp-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sp-heading h2, .sp-tools .field { flex: 1; min-width: 140px; }
+.sp-tools { padding: 14px 18px; }
+.sp-rows li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.sp-rows li > svg { margin-top: 3px; color: var(--teal-ink); flex: none; }
+.sp-rows li > div { min-width: 0; overflow-wrap: anywhere; }
+.sp-rows p { margin-top: 2px; }
+.sp-rows bdi { user-select: text; }
+.sp-more { text-align: center; padding: 12px; border-top: 1px solid var(--line); }

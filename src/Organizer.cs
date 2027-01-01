@@ -18,7 +18,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace LaptopCare
 {
-    public sealed class Move { public string From, To; public bool IsFolder; }
+    public sealed class Move { public string From, To; public bool IsFolder, ExactTarget; internal Func<string> Verify; }
 
     public sealed class MoveResult
     {
@@ -30,7 +30,7 @@ namespace LaptopCare
         public List<Skip> warnings = new List<Skip>();                  // only from Preview: can be moved, but a shortcut would stop working
     }
 
-    public static class Organizer
+    public static partial class Organizer
     {
         // The folders this may work in. Tests point them at a sandbox.
         public sealed class Places
@@ -52,6 +52,7 @@ namespace LaptopCare
 
         public static void Register()
         {
+            SavedPlan.Bind();
             Rpc.On("organizer.scan", (a, c) => Scan(c));
             Rpc.On("organizer.apply", (a, c) => ApplyChosen(a.Strings("ids"), c));
             Journal.OnUndo("organize", (a, c) => UndoFromHistory(a.Str("batch"), c));
@@ -77,7 +78,10 @@ namespace LaptopCare
                         try { ctx.Cancel.ThrowIfCancellationRequested(); why = MoveOne(batch, moves[i], checks, result); }
                         catch (OperationCanceledException) { stop = why = "Stopped Before This One"; }
                         catch (Exception e) { Log.Error("organizer", e); stop = "Stopped After An Error"; if (result.moved == before) why = "Could Not Be Moved"; }
-                        if (why != null) result.skipped.Add(new Skip { path = moves[i].From, reason = why });
+                        if (why != null) {
+                            result.skipped.Add(new Skip { path = moves[i].From, reason = why });
+                            if (moves[i].Verify != null && stop == null) stop = "Stopped To Protect The Saved Plan";
+                        }
                     }
                     for (; i < moves.Count; i++) result.skipped.Add(new Skip { path = moves[i].From, reason = stop });
                     result.stopped = stop != null;
@@ -121,6 +125,7 @@ namespace LaptopCare
             for (int attempt = 1; ; attempt++)
             {
                 Ready r; int error; var why = checks.Refuse(m, true, out r);
+                if (why == null && m.Verify != null) why = m.Verify();
                 if (why == null && (error = Probe(r.From, m.IsFolder, 4)) != 0) why = Explain(error, m.IsFolder);
                 if (why == null) foreach (var folder in r.NewFolders) if ((why = batch.MakeFolder(folder)) != null) break;
                 if (why == null)
@@ -379,6 +384,7 @@ namespace LaptopCare
                 {
                     var there = See(ready.To);
                     if (there.Missing && !Reserved.Contains(ready.To)) break;
+                    if (m.ExactTarget) return "The Approved Name Is Taken";
                     if (there.Missing)
                     {
                         if (m.IsFolder) return FolderTaken;
@@ -1015,7 +1021,7 @@ namespace LaptopCare
 
         static bool IsWebsite(List<Entry> list) { return list.Any(e => !e.IsDir && (e.Name.Equals("index.html", StringComparison.OrdinalIgnoreCase) || e.Name.Equals("index.php", StringComparison.OrdinalIgnoreCase))); }
 
-        sealed class Kept { public Move Move; public long Size, Written; }
+        sealed class Kept { public string DisplayedTarget; public Move Move; public long Size, Written; }
         static readonly object Gate = new object(); static Dictionary<string, Kept> _latest = new Dictionary<string, Kept>();
 
         static object Scan(RpcContext ctx)
@@ -1052,7 +1058,7 @@ namespace LaptopCare
                         : x.Kind == "video" || x.Kind == "audio" ? "If an editing project uses this file, the project will ask where it went."
                         : e.IsDir ? "If a program uses this folder, it will not find it in the new place."
                         : c.Note ?? (desktop ? "It is on your Desktop, maybe because you still need it there." : c.Sure ? null : "This is a guess from the name only.");
-                    bool sure = note == null && c.Sure; var id = Guid.NewGuid().ToString("N").Substring(0, 12); keep[id] = new Kept { Move = move, Size = e.Length, Written = e.Written };
+                    bool sure = note == null && c.Sure; var id = Guid.NewGuid().ToString("N").Substring(0, 12); keep[id] = new Kept { DisplayedTarget = r.To, Move = move, Size = e.Length, Written = e.Written };
                     var group = c.How == "kind" || c.Place.Sorts ? "Sorted By Type" : c.Folder.Substring(RootOf(c.Folder).Length + 1).Split('\\')[0];
                     suggestions.Add(id, new KeyValuePair<string, object>(group, new
                     {

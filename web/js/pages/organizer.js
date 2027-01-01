@@ -11,7 +11,15 @@ const sure = items => items.some(i => i.preselected) ? 1 : 0;   // places with a
 let view = null;
 on('organizer.progress', p => { S.progress = p; if (view && view.progress) view.progress(); });
 
-export default function (page, app) {
+import { openSaved, savedBusy } from './saved-plan.js';
+
+export default async function (page, app, options = {}) {
+  const saved = await api('organizer.saved');
+  if (!page.isConnected) return;
+  if (savedBusy() || (saved.available && !options.loose && S.phase !== 'moving')) {
+    S.scan = null;
+    return openSaved(page, app, saved);
+  }
   page.classList.add('with-bar');
   const body = h('div'), bar = h('div', { class: 'bar', hidden: true }); page.parentElement.append(bar); fill(page, body);
   view = { draw, moving, wait: text => { bar.hidden = true; fill(body, top('File Organizer'), waiting(text)); }, broken: e => { bar.hidden = true; fill(body, top('File Organizer'), problem(e, scan)); } };   // what ends later shows on the page that is open then
@@ -26,7 +34,7 @@ export default function (page, app) {
   function draw() {
     const s = S.scan, groups = new Map(); for (const x of s.suggestions) { if (!groups.has(x.toLabel)) groups.set(x.toLabel, []); groups.get(x.toLabel).push(x); }
     view.progress = null;
-    fill(body, top('File Organizer', 'Suggests a place for loose files and folders in Desktop, Downloads and Documents, learning from the folders you already have. They are only moved, never deleted, and what is inside them stays the same.', button('Look Again', () => scan(), { icon: 'refresh' })), S.result && finished(S.result),
+    fill(body, top('File Organizer', 'Suggests a place for loose files and folders in Desktop, Downloads and Documents, learning from the folders you already have. They are only moved, never deleted, and what is inside them stays the same.', saved.available && button('Saved Plan', () => app.go('organizer')), button('Look Again', () => scan(), { icon: 'refresh' })), S.result && finished(S.result),
       !s.suggestions.length ? h('section', { class: 'card' }, h('div', { class: 'empty' }, icon('organizer'), h('h2', null, 'Everything Is In Its Place'), h('p', null, 'There are no loose files that need moving.')))
         : [h('div', { class: 'og-sum' }, h('p', { class: 'soft grow' }, `${count(s.suggestions.length, 'suggestion')} for ${count(s.looseCount, 'loose file')}${s.looseFolders > 0 ? ' and ' + count(s.looseFolders, 'loose folder') : ''}. The sure ones are ticked. Look at the others and tick what you agree with.`), link('Untick All', () => { S.ticks.clear(); draw(); })), h('div', { class: 'og-groups' }, [...groups].sort((a, b) => sure(b[1]) - sure(a[1]) || b[1].length - a[1].length).map(([label, items]) => group(label, items)))],
       s.leftAlone.length > 0 && alone(s.leftAlone));
@@ -45,7 +53,16 @@ export default function (page, app) {
   function chosen() { return S.scan ? S.scan.suggestions.filter(x => S.ticks.has(x.id)) : []; }
   function summary() {
     const c = chosen(); bar.hidden = !c.length || S.phase !== 'idle';
-    fill(bar, h('div', null, h('div', { class: 'grow' }, h('b', { class: 'num cl-total' }, `${count(c.length, 'Item')} Ticked`), h('p', { class: 'small soft' }, `${size(c.reduce((s, x) => s + x.bytes, 0))}. You see every move before it happens, and you can undo it.`)), button('Review The Moves', review, { kind: 'main', size: 'big' })));
+    fill(bar, h('div', null, h('div', { class: 'grow' }, h('b', { class: 'num cl-total' }, `${count(c.length, 'Item')} Ticked`), h('p', { class: 'small soft' }, `${size(c.reduce((s, x) => s + x.bytes, 0))}. You see every move before it happens, and you can undo it.`)), button('Save Plan', save), button('Review The Moves', review, { kind: 'main', size: 'big' })));
+  }
+  async function save() {
+    const ids = chosen().map(i => i.id);
+    const replace = !!saved.available;
+    if (replace && !await confirm({ title: 'Replace Saved Plan?', text: 'The new list replaces your saved selection on this PC. Earlier moves can still be undone in History. Saving does not move anything.', action: 'Replace Plan' })) return;
+    if (!page.isConnected) return;
+    await api('organizer.savePlan', { ids, replace });
+    toast('good', 'Plan saved on this PC. No items were moved.');
+    if (page.isConnected) await app.go('organizer');
   }
   function review() {
     const c = chosen();

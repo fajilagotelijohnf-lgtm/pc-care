@@ -8,7 +8,7 @@ $dll = 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll',
 foreach ($d in $dll) { $s = Get-AuthenticodeSignature "$web\$d"; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "$d is not signed by Microsoft" } }
 if (Test-Path -LiteralPath $Out) { throw 'Choose a new output folder.' }
 New-Item -ItemType Directory -Force $Out | Out-Null
-$refs = 'System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Management.dll','System.ServiceProcess.dll','System.Web.Extensions.dll','System.Xml.dll','System.Xml.Linq.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll','Microsoft.CSharp.dll', "$web\$($dll[0])", "$web\$($dll[1])"
+$refs = 'System.dll','System.Security.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Management.dll','System.ServiceProcess.dll','System.Web.Extensions.dll','System.Xml.dll','System.Xml.Linq.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll','Microsoft.CSharp.dll', "$web\$($dll[0])", "$web\$($dll[1])"
 & $csc /nologo /target:winexe /langversion:latest /platform:x64 /optimize+ /debug- /deterministic /warn:4 /nowarn:9236 "/win32icon:$root\app.ico" "/win32manifest:$root\app.manifest" /out:"$Out\LaptopCare.exe" ($refs | ForEach-Object { "/r:$_" }) (Get-ChildItem "$root\src\*.cs" | ForEach-Object FullName)
 if ($LASTEXITCODE -ne 0) { exit 1 }
 Copy-Item "$root\app.config" "$Out\LaptopCare.exe.config" -Force

@@ -64,7 +64,7 @@ namespace LaptopCare
         readonly string[] _args; bool _closeAnyway, _ready;
 
         // Requests that change something. The window asks before it closes while one of these runs.
-        static readonly string[] Changing = { "cleaner.clean", "organizer.apply", "explorer.recycle", "history.undo", "admin.run", "optimizer.fix", "startup.set", "cleaner.checkWindows", "device.driveDetails" };
+        static readonly string[] Changing = { "cleaner.clean", "organizer.apply", "organizer.applySaved", "organizer.savePlan", "explorer.recycle", "history.undo", "admin.run", "optimizer.fix", "startup.set", "cleaner.checkWindows", "device.driveDetails" };
 
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attribute, ref int value, int size);
         [DllImport("user32.dll")] static extern bool FlashWindowEx(ref FlashInfo info);
