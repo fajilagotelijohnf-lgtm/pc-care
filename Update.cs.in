@@ -1,0 +1,87 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows.Forms;
+using System.Runtime.InteropServices;
+[assembly: AssemblyTitle("PC Care Update")]
+[assembly: AssemblyProduct("PC Care")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+static class Update {
+    static string Hash(string f) {
+        if (!File.Exists(f)) return "absent";
+        using(var s=File.OpenRead(f)) using(var h=SHA256.Create()) return BitConverter.ToString(h.ComputeHash(s)).Replace("-","");
+    }
+    static void Require(bool ok) { if (!ok) throw new IOException("The PC Care files do not match this update."); }
+    static void Plain(string f) { Require((File.GetAttributes(f)&FileAttributes.ReparsePoint)==0); }
+    [STAThread] static int Main(string[] args) {
+        try {
+#if TEST_SETUP
+            string root=Path.GetFullPath(args.Single());
+#else
+            string root=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            Require(Path.IsPathRooted(root));
+            if(Process.GetProcessesByName("LaptopCare").Length!=0)throw new IOException("Close PC Care first, then open the update again.");
+#endif
+            bool first;
+            using(new Mutex(true,@"Local\LaptopCare.Window",out first)){
+                if(!first)throw new IOException("Close PC Care before updating.");
+                Apply(root);
+            }
+            return 0;
+        }catch(Exception e) {
+#if TEST_SETUP
+            Console.Error.WriteLine(e.Message);
+#else
+            MessageBox.Show(e.Message, "PC Care Update",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+#endif
+            return 1;
+        }
+    }
+    static void Apply(string root) {
+        Plain(root);
+        string dest=Path.Combine(root,"Laptop Care");
+        foreach(var d in new[]{"","web",@"web\js",@"web\js\pages",@"web\css"}) Plain(Path.Combine(dest,d));
+        var files=new[]{@"web\js\performance.js",@"web\js\monitor.js",@"web\css\optimizer.css",
+                @"web\js\pages\optimizer.js",@"web\js\pages\overview.js","LaptopCare.exe"};
+        var old=new[]{/*BASE_DIGESTS*/};
+        var next=new[]{/*TARGET_DIGESTS*/};
+        string backup=null;
+        for(int i=0;i<files.Length;i++) {
+            string f=Path.Combine(dest,files[i]);
+            Require(!Directory.Exists(f));
+            if(File.Exists(f))Plain(f);
+            string got=Hash(f);
+            Require(got==old[i] || got==next[i]);
+        }
+        // Stage every payload in the protected installation folder. New modules
+        // are installed first so the original pages work throughout an update.
+        for(int i=0;i<files.Length;i++) {
+            string f=Path.Combine(dest,files[i]);
+            string got=Hash(f);
+            if(got==next[i])continue;
+            Require(got==old[i]);
+            if(backup==null){
+                backup=Path.Combine(dest,"Backup-1.0.2-"+Guid.NewGuid().ToString("N"));
+                Require(!Directory.Exists(backup)); Directory.CreateDirectory(backup); Plain(backup);
+            }
+            string stage=Path.Combine(backup,i+".new");
+            using(var src=Assembly.GetExecutingAssembly().GetManifestResourceStream("pc"+i))
+            using(var w=new FileStream(stage,FileMode.CreateNew,FileAccess.Write,FileShare.None)){src.CopyTo(w);w.Flush(true);}
+            Require(Hash(stage)==next[i]);
+        }
+        if(backup==null)return;
+        for(int i=0;i<files.Length;i++){
+            string f=Path.Combine(dest,files[i]),stage=Path.Combine(backup,i+".new");
+            if (!File.Exists(stage)) { Require(Hash(f)==next[i]); continue; }
+            Require(Hash(f)==old[i] && Hash(stage)==next[i]);
+            if(old[i]=="absent") File.Move(stage,f);
+            else File.Replace(stage,f,Path.Combine(backup,Path.GetFileName(f)+".bak"));
+            Require(Hash(f)==next[i]);
+        }
+    }
+}

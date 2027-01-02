@@ -7,3 +7,29 @@
 .op-advice, .op-fixed { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); white-space: nowrap; } .op-fixed { gap: 12px; }
 .op-more { padding: 11px 20px; border-top: 1px solid var(--line); }
 .op-job { display: flex; align-items: flex-start; gap: 14px; } .op-job > svg { color: var(--teal-ink); flex: none; } .op-job .grow { flex: 1; } .op-job [role="status"] { margin-top: 6px; } .op-job [role="status"] .mark { display: inline-block; vertical-align: -4px; }
+
+/* Live readings on Overview and Optimizer */
+.pc-check { margin-bottom: 16px; }
+.pc-grow, .pc-top .grow { flex: 1; min-width: 0; }
+.pc-top, .pc-footer, .pc-rate, .pc-actions, .pc-progress, .pc-reading, .pc-label { display: flex; align-items: center; gap: 9px; }
+.pc-top { gap: 14px; padding: 17px 20px; }
+.pc-top p { margin-top: 4px; }
+.pc-icon { display: grid; place-items: center; background: var(--teal-wash); border-radius: 12px; color: var(--teal-ink); width: 43px; height: 43px; flex: none; }
+.pc-icon svg { width: 24px; height: 24px; }
+.pc-footer { padding: 11px 20px; border-top: 1px solid var(--line); gap: 15px; }
+.pc-rate { font-size: 13px; font-weight: 600; flex: none; }
+.pc-rate .muted { font-weight: 400; }
+.pc-progress { padding: 0 20px 17px; gap: 16px; }
+.pc-progress .meter { flex: 1; }
+.pc-summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; padding: 0 20px; }
+.pc-stat { padding: 12px; border-radius: 9px; background: var(--surface-2); }
+.pc-label { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.pc-label svg { width: 16px; height: 16px; color: var(--teal-ink); }
+.pc-reading { flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.pc-reading b { font-size: 23px; line-height: 1.4; }
+.pc-stat p { margin-top: 6px; }
+.pc-advice { padding: 12px 20px 16px; display: grid; gap: 6px; font-size: 13.5px; overflow-wrap: anywhere; }
+.pc-advice > div { display: flex; align-items: flex-start; gap: 9px; }
+.pc-advice .mark { margin-top: 1px; }
+.pc-info { padding: 0 20px 14px; color: var(--copper-ink); }
+@media(max-width: 880px) { .pc-summary { grid-template-columns: repeat(2, minmax(0,1fr)); } .pc-top, .pc-footer { flex-wrap: wrap; } .pc-top .grow { min-width: 200px; } }

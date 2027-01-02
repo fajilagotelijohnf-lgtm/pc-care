@@ -1,13 +1,16 @@
 // Optimizer: what could be set better, what starts with Windows, what is busy, and two upkeep jobs.
-import { h, fill, api, on, every, size, num, count, pct } from '../core.js';
+import { watchActivity, refreshControl } from '../monitor.js';
+import { h, fill, api, on, size, num, count, pct } from '../core.js';
 import { button, link, toggle, icon, mark, note, pill, top, card, waiting, problem, bars, toast, failed, confirm, openSettings } from '../ui.js';
 
 const GROUP_ICON = { display: 'screen', power: 'battery', look: 'image', background: 'clock', storage: 'drive', graphics: 'gpu', security: 'shield' };
 const JOBS = [{ id: 'create-restore-point', icon: 'history', title: 'Create A Restore Point', text: 'Windows saves its settings and system files, so it can go back to today. Good to do before big changes. Your own files are not part of it.' }, { id: 'trim-drive', icon: 'drive', title: 'Optimize The Drive', text: 'Tells the SSD which space is free again. Windows does this by itself about once a week, so this is only for after a big cleaning.' }];
 
 export default function (page, app) {
-  const head = h('div'), change = h('div'), startup = h('div'), busy = h('div', { class: 'grid cols-2' }), jobs = h('div', { class: 'grid cols-2' }), good = h('div');
-  fill(page, top('Optimizer', 'Settings that suit this PC and the way you use it, each one explained. Nothing changes until you press a button. A change that can be taken back has an Undo here and in History.'), head, change,
+  const check = h('div'), head = h('div'), change = h('div'), startup = h('div'), busy = h('div', { class: 'grid cols-2' }), jobs = h('div', { class: 'grid cols-2' }), good = h('div');
+  const performanceCard = h('section', { class: 'card pc-check', 'aria-label': 'Performance Check' }, check,
+    h('div', { class: 'pc-footer' }, refreshControl(), h('p', { class: 'small soft' }, 'Updates readings less often on Overview and Optimizer between checks.')));
+  fill(page, top('Optimizer', 'Check performance and review settings before making changes. Reversible changes have an Undo here and in History.'), performanceCard, head, change,
     h('section', { class: 'section' }, h('header', null, h('h2', null, 'Apps That Start With Windows'), h('p', null, 'Fewer of these means a calmer start and more free memory.')), startup),
     h('section', { class: 'section' }, h('header', null, h('h2', null, 'Using The Most Right Now'), h('p', null, 'Only for you to see. PC Care never closes your apps.')), busy),
     h('section', { class: 'section' }, h('header', null, h('h2', null, 'Upkeep'), h('p', null, 'Windows asks for your permission first.')), jobs), good);
@@ -52,7 +55,7 @@ export default function (page, app) {
 
   // ---- busy ----
   const memory = h('div'), processor = h('div'); fill(busy, card('Memory', memory), card('Processor', processor)); fill(memory, waiting('Measuring')); fill(processor, waiting('Measuring'));
-  const end = every(3000, async () => { const s = await api('live.get'); if (!page.isConnected) return; fill(memory, bars(s.topMemory.slice(0, 6).map(x => ({ title: x.name, value: x.bytes })))); fill(processor, bars(s.topCpu.slice(0, 6).map(x => ({ title: x.name, value: x.percent, text: x.percent.toFixed(1) + '%' })))); });
+  const end = watchActivity(page, 3000, s => { fill(memory, bars(s.topMemory.slice(0, 6).map(x => ({ title: x.name, value: x.bytes })))); fill(processor, bars(s.topCpu.slice(0, 6).map(x => ({ title: x.name, value: x.percent, text: x.percent.toFixed(1) + '%' })))); }, check);
 
   // ---- upkeep ----
   function job(j) {

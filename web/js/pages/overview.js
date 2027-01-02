@@ -1,4 +1,5 @@
-import { h, fill, api, every, size, pct, ago, when } from '../core.js';
+import { watchActivity, refreshControl } from '../monitor.js';
+import { h, fill, api, size, pct, ago, when } from '../core.js';
 import { button, icon, mark, problem, spark, waiting, failed } from '../ui.js';
 let known = null;         // the last answer, shown at once while a new one is measured
 
@@ -7,7 +8,7 @@ export default function (page, app) {
   let factors = [], chosen = null, last = null, later, waited = false;
 
 
-  fill(page, head, stage, strip, h('section', { class: 'section' }, h('header', null, h('h2', null, 'Right Now')), now));
+  fill(page, head, stage, strip, h('section', { class: 'section' }, h('header', null, h('h2', { class: 'pc-grow' }, 'Right Now'), refreshControl()), now));
 
 
   // ---- the parts ----
@@ -49,8 +50,7 @@ export default function (page, app) {
   fill(now, tile('cpu', 'cpu', 'Processor', '%'), tile('memory', 'memory', 'Memory', '%'), tile('gpu', 'gpu', 'Graphics', '%'), tile('disk', 'drive', 'Drive', '%'), tile('net', 'wifi', 'Internet'));
   const put = (id, value, text, point) => { const t = tiles[id]; t.value.textContent = value; t.text.textContent = text; t.text.title = text; t.line.push(point); };
   const rate = b => b == null ? 'Unknown' : size(b) + '/s';
-  const endLive = every(2000, async () => {
-    const s = await api('live.get'); if (!page.isConnected) return;
+  const endLive = watchActivity(page, 2000, s => {
 
     const top = s.topCpu && s.topCpu[0], big = s.topMemory && s.topMemory[0];
     put('cpu', pct(s.cpuPercent), [s.cpuTempC != null && Math.round(s.cpuTempC) + '°C', s.cpuMhz && (s.cpuMhz / 1000).toFixed(1) + ' GHz', top && 'Busiest: ' + top.name].filter(Boolean).join(' · '), s.cpuPercent);

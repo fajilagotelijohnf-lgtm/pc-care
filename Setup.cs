@@ -6,7 +6,7 @@ using System.Security.Principal;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("PC Care Setup")]
-[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 static class Setup
 {

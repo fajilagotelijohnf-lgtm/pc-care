@@ -17,7 +17,7 @@ namespace LaptopCare
     public static class AppInfo
     {
         public const string Name = "PC Care";
-        public const string Version = "1.0.2";
+        public const string Version = "1.1.0";
         public static string ExeDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         static string _dataDir;
         // %LOCALAPPDATA%\Laptop Care unless a test (or LAPTOPCARE_DATA) points somewhere else.

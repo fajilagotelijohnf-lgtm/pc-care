@@ -174,7 +174,17 @@ namespace LaptopCare
             core.WebResourceRequested += (o, e) => { if (!Ours(e.Request.Uri) && !e.Request.Uri.StartsWith("data:", StringComparison.Ordinal)) e.Response = environment.CreateWebResourceResponse(null, 403, "Blocked", ""); };
             core.ProcessFailed += (o, e) => { Log.Write("webview", "process failed: " + e.ProcessFailedKind); if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited || e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessUnresponsive) BeginInvoke(new Action(core.Reload)); };
             core.WebMessageReceived += (o, e) => { if (Ours(e.Source)) Receive(e.WebMessageAsJson); };
-            core.NavigationCompleted += (o, e) => { _ready = e.IsSuccess; if (!e.IsSuccess) Tell("The window could not be opened. Install PC Care again."); };
+            bool minimized = false;
+            Resize += (o, e) => {
+                bool next = WindowState == FormWindowState.Minimized;
+                if (next == minimized) return;
+                minimized = next;
+                if (_ready) Post(new { @event = "app.minimized", data = next });
+            };
+            core.NavigationCompleted += (o, e) => { _ready = e.IsSuccess;
+                minimized = WindowState == FormWindowState.Minimized;
+                if (_ready && minimized) Post(new { @event = "app.minimized", data = true });
+                if (!e.IsSuccess) Tell("The window could not be opened. Install PC Care again."); };
             core.Navigate(Start);
         }
 
